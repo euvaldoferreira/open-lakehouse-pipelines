@@ -51,7 +51,11 @@ DAG_ID = "simz_dag_01_raw_ingestion"
 
 from lakehouse_utils import (
     get_s3_client as _get_s3_client,
+)
+from lakehouse_utils import (
     set_checkpoint_date as _set_checkpoint_date,
+)
+from lakehouse_utils import (
     write_pipeline_audit as _write_audit,
 )
 
@@ -88,8 +92,8 @@ def ingest_source(source_label: str, conn_id: str, **context) -> dict:
     import json
 
     import pandas as pd
-    from sqlalchemy import text
     from airflow.providers.mysql.hooks.mysql import MySqlHook
+    from sqlalchemy import text
 
     hook = MySqlHook(mysql_conn_id=conn_id)
     database = hook.get_connection(conn_id).schema

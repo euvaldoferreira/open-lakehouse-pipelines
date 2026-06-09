@@ -37,6 +37,8 @@ RAW_DAG_ID = "simz_dag_01_raw_ingestion"
 
 from lakehouse_utils import (
     get_s3_client as _get_s3_client,
+)
+from lakehouse_utils import (
     write_pipeline_audit as _write_audit,
 )
 
@@ -56,7 +58,6 @@ def _list_tables(s3, source: str) -> list[str]:
 
 def transform_to_bronze(**context) -> None:
     import io
-    import json
 
     import pandas as pd
 

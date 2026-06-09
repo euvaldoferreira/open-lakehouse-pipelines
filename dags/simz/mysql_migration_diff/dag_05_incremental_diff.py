@@ -65,9 +65,10 @@ DAG_ID = "simz_dag_05_incremental_diff"
 
 from lakehouse_utils import (
     get_s3_client as _get_s3_client,
+)
+from lakehouse_utils import (
     write_pipeline_audit as _write_audit,
 )
-
 
 # ── Watermarks (persistidos no Gold MinIO) ────────────────────────────────────
 
@@ -184,6 +185,7 @@ def _row_hash(df, cols: list[str]):
 def _fmt(v) -> str:
     import math
     from datetime import date, datetime
+
     import pandas as pd
 
     if v is None or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))):
@@ -224,10 +226,8 @@ def _sql_update(table: str, row, pk_col: str, data_cols: list[str]) -> str:
 # ── Tarefa principal ──────────────────────────────────────────────────────────
 
 def run_incremental(**context) -> None:
-    import io
     import json
 
-    import pandas as pd
 
     s3       = _get_s3_client()
     run_ts   = context["ts_nodash"]          # ex: 20260608T143000
@@ -339,13 +339,13 @@ def run_incremental(**context) -> None:
                     continue  # idêntico na antiga → OK
                 if pk_val not in pk_set_antiga:
                     sql_nov.append(
-                        f"-- nova_new (PK ausente na antiga)\n"
+                        "-- nova_new (PK ausente na antiga)\n"
                         + _sql_insert(table, row, data_cols_n)
                     )
                     nova_new_count += 1
                 else:
                     sql_nov.append(
-                        f"-- nova_div (mesma PK, dado diferente — aplicar somente se preferir versão nova)\n"
+                        "-- nova_div (mesma PK, dado diferente — aplicar somente se preferir versão nova)\n"
                         + _sql_update(table, row, pk_col, data_cols_n)
                     )
                     nova_div_count += 1
@@ -408,7 +408,6 @@ def run_incremental(**context) -> None:
     _save_watermarks(s3, new_wm)
 
     # ── Salva summary JSON ────────────────────────────────────────────────────
-    import json
     run_summary = {
         "run_ts": run_ts, "run_date": run_date,
         "initialized": initialized_tables,

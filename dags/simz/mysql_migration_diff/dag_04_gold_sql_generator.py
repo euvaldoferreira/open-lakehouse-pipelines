@@ -38,8 +38,6 @@ Agendamento: disparado automaticamente pelo Silver DAG (diário).
 
 from __future__ import annotations
 
-from datetime import timedelta
-
 from airflow import DAG
 from airflow.operators.empty import EmptyOperator
 from airflow.operators.python import PythonOperator
@@ -59,9 +57,10 @@ DAG_ID = "simz_dag_04_gold_sql_generator"
 
 from lakehouse_utils import (
     get_s3_client as _get_s3_client,
+)
+from lakehouse_utils import (
     write_pipeline_audit as _write_audit,
 )
-
 
 # ── Helpers de carregamento ───────────────────────────────────────────────────
 
@@ -79,6 +78,7 @@ def _list_tables(s3, source: str) -> list[str]:
 
 def _load_bronze(s3, source: str, table: str):
     import io
+
     import pandas as pd
     obj = s3.get_object(Bucket="bronze",
                         Key=f"simz/mysql_diff/source={source}/table={table}/data.parquet")
@@ -421,7 +421,7 @@ def generate_sql(**context) -> None:
     print(f"  INSERTs (missing)    : {total_inserts:,}")
     print(f"  UPDATEs (divergent)  : {total_updates:,}")
     print(f"  Nova-only (restore)  : {total_nova_only:,}")
-    print(f"\nArquivos em Gold (MinIO):")
+    print("\nArquivos em Gold (MinIO):")
     print(f"  gold/simz/mysql_diff/{run_date}/antiga_to_nova/<tabela>.sql  ← aplicar na nova")
     print(f"  gold/simz/mysql_diff/{run_date}/nova_preserve/<tabela>.sql  ← reaplicar após restore")
     print(f"  gold/simz/mysql_diff/{run_date}/field_diff/<tabela>.parquet ← auditoria campo a campo")

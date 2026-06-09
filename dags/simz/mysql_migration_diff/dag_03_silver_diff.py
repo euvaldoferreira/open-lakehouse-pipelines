@@ -30,8 +30,6 @@ Saídas no Silver:
 
 from __future__ import annotations
 
-from datetime import timedelta
-
 from airflow import DAG
 from airflow.operators.empty import EmptyOperator
 from airflow.operators.python import PythonOperator
@@ -52,6 +50,8 @@ DAG_ID = "simz_dag_03_silver_diff"
 
 from lakehouse_utils import (
     get_s3_client as _get_s3_client,
+)
+from lakehouse_utils import (
     write_pipeline_audit as _write_audit,
 )
 
@@ -70,6 +70,7 @@ def _list_tables_bronze(s3, source: str) -> list[str]:
 
 def _load_table(s3, source: str, table: str):
     import io
+
     import pandas as pd
     key = f"simz/mysql_diff/source={source}/table={table}/data.parquet"
     obj = s3.get_object(Bucket="bronze", Key=key)
